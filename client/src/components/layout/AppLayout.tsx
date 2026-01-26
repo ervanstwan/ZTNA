@@ -12,7 +12,11 @@ import {
   Menu,
   User,
   LogOut,
-  Wifi
+  Wifi,
+  AlertTriangle,
+  Info,
+  CheckCircle,
+  Clock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -26,10 +30,51 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
 
 interface SidebarProps {
   className?: string;
 }
+
+const notifications = [
+  {
+    id: 1,
+    title: "Critical Threat Blocked",
+    description: "Brute force attack from 103.45.2.11 blocked by Sentinel.",
+    time: "2 mins ago",
+    type: "critical",
+    icon: AlertTriangle,
+    color: "text-red-500"
+  },
+  {
+    id: 2,
+    title: "New Device Detected",
+    description: "MacBook Pro M2 (Alice Chen) connected from new IP.",
+    time: "15 mins ago",
+    type: "info",
+    icon: Info,
+    color: "text-blue-500"
+  },
+  {
+    id: 3,
+    title: "Policy Update Success",
+    description: "Engineering Access policy successfully propagated to 12 nodes.",
+    time: "45 mins ago",
+    type: "success",
+    icon: CheckCircle,
+    color: "text-emerald-500"
+  },
+  {
+    id: 4,
+    title: "System Update Available",
+    description: "Sentinel Core v2.4.1-stable is ready for deployment.",
+    time: "2 hours ago",
+    type: "update",
+    icon: Clock,
+    color: "text-primary"
+  }
+];
 
 const SidebarContent = () => {
   const [location] = useLocation();
@@ -157,10 +202,45 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             
             <div className="h-6 w-px bg-border mx-2" />
             
-            <Button variant="ghost" size="icon" className="relative hover:bg-primary/5 text-muted-foreground hover:text-primary">
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative hover:bg-primary/5 text-muted-foreground hover:text-primary">
+                  <Bell className="h-5 w-5" />
+                  <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80 bg-card border-border/50 p-0 overflow-hidden">
+                <DropdownMenuLabel className="px-4 py-3 border-b border-border bg-muted/30 flex items-center justify-between">
+                  <span>Notifications</span>
+                  <Badge variant="outline" className="text-[10px] text-primary border-primary/20">4 New</Badge>
+                </DropdownMenuLabel>
+                <ScrollArea className="h-80">
+                  <div className="flex flex-col">
+                    {notifications.map((n) => (
+                      <div key={n.id} className="p-4 border-b border-border/50 hover:bg-muted/30 transition-colors cursor-pointer group">
+                        <div className="flex gap-3">
+                          <div className={cn("mt-1", n.color)}>
+                            <n.icon className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1 space-y-1">
+                            <p className="text-sm font-semibold leading-none group-hover:text-primary transition-colors">{n.title}</p>
+                            <p className="text-xs text-muted-foreground leading-snug">{n.description}</p>
+                            <p className="text-[10px] text-muted-foreground/60 font-mono flex items-center gap-1">
+                              <Clock className="h-3 w-3" /> {n.time}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+                <div className="p-2 border-t border-border bg-muted/20">
+                  <Button variant="ghost" className="w-full text-xs text-primary hover:text-primary hover:bg-primary/10">
+                    View All Activity
+                  </Button>
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
