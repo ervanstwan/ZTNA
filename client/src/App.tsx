@@ -8,7 +8,9 @@ import AppLayout from "@/components/layout/AppLayout";
 import Dashboard from "@/pages/Dashboard";
 import Policies from "@/pages/Policies";
 import Devices from "@/pages/Devices";
-import PlaceholderPage from "@/pages/Placeholder";
+import ThreatMonitor from "@/pages/ThreatMonitor";
+import Gateway from "@/pages/Gateway";
+import Settings from "@/pages/Settings";
 
 function Router() {
   return (
@@ -17,9 +19,9 @@ function Router() {
         <Route path="/" component={Dashboard} />
         <Route path="/policies" component={Policies} />
         <Route path="/devices" component={Devices} />
-        <Route path="/threats" component={PlaceholderPage} />
-        <Route path="/gateway" component={PlaceholderPage} />
-        <Route path="/settings" component={PlaceholderPage} />
+        <Route path="/threats" component={ThreatMonitor} />
+        <Route path="/gateway" component={Gateway} />
+        <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>
