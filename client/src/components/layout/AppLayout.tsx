@@ -71,9 +71,9 @@ const SidebarContent = () => {
           const isActive = location === item.href;
           return (
             <Link key={item.href} href={item.href}>
-              <a 
+              <button 
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-all duration-200 group",
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-all duration-200 group cursor-pointer",
                   isActive 
                     ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_-5px_hsl(var(--primary))]" 
                     : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
@@ -84,7 +84,7 @@ const SidebarContent = () => {
                 {isActive && (
                   <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_5px_hsl(var(--primary))]" />
                 )}
-              </a>
+              </button>
             </Link>
           );
         })}
