@@ -16,7 +16,10 @@ import {
   AlertTriangle,
   Info,
   CheckCircle,
-  Clock
+  Clock,
+  ExternalLink,
+  ShieldAlert,
+  Key
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,6 +35,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 interface SidebarProps {
   className?: string;
@@ -159,6 +163,17 @@ const SidebarContent = () => {
 };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const { toast } = useToast();
+  const [location] = useLocation();
+
+  const handleAction = (action: string) => {
+    toast({
+      title: "Protocol Initialized",
+      description: `${action} action has been logged in the audit trail.`,
+      duration: 3000,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-background flex overflow-hidden font-sans selection:bg-primary/20">
       {/* Scanline Effect */}
@@ -191,11 +206,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="hidden md:flex items-center text-sm text-muted-foreground">
             <span className="text-primary font-mono">/root</span>
             <span className="mx-2 text-border">/</span>
-            <span className="text-foreground">dashboard</span>
+            <span className="text-foreground">{location === '/' ? 'dashboard' : location.substring(1)}</span>
           </div>
 
           <div className="flex items-center gap-4">
-            <Button variant="outline" size="sm" className="hidden sm:flex border-primary/20 text-primary hover:bg-primary/10 hover:text-primary font-mono text-xs uppercase tracking-wider">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="hidden sm:flex border-primary/20 text-primary hover:bg-primary/10 hover:text-primary font-mono text-xs uppercase tracking-wider"
+              onClick={() => handleAction("Security Status Check")}
+            >
               <Activity className="mr-2 h-3.5 w-3.5" />
               Threat Level: Low
             </Button>
@@ -217,7 +237,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <ScrollArea className="h-80">
                   <div className="flex flex-col">
                     {notifications.map((n) => (
-                      <div key={n.id} className="p-4 border-b border-border/50 hover:bg-muted/30 transition-colors cursor-pointer group">
+                      <div 
+                        key={n.id} 
+                        className="p-4 border-b border-border/50 hover:bg-muted/30 transition-colors cursor-pointer group"
+                        onClick={() => handleAction(`Viewing notification: ${n.title}`)}
+                      >
                         <div className="flex gap-3">
                           <div className={cn("mt-1", n.color)}>
                             <n.icon className="h-4 w-4" />
@@ -235,7 +259,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   </div>
                 </ScrollArea>
                 <div className="p-2 border-t border-border bg-muted/20">
-                  <Button variant="ghost" className="w-full text-xs text-primary hover:text-primary hover:bg-primary/10">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full text-xs text-primary hover:text-primary hover:bg-primary/10"
+                    onClick={() => handleAction("View All Activity")}
+                  >
                     View All Activity
                   </Button>
                 </div>
@@ -248,15 +276,37 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <User className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-card border-border/50">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="cursor-pointer">Profile</DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer">Security Keys</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-red-500 cursor-pointer focus:text-red-500 focus:bg-red-500/10">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign out
+              <DropdownMenuContent align="end" className="w-56 bg-card border-border/50 p-2">
+                <DropdownMenuLabel className="font-display text-xs uppercase tracking-widest text-muted-foreground px-2 py-1.5">User Terminal</DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-border/50" />
+                <DropdownMenuItem 
+                  className="cursor-pointer gap-2 py-2.5 focus:bg-primary/10 focus:text-primary"
+                  onClick={() => handleAction("Access Profile Settings")}
+                >
+                  <ShieldAlert className="h-4 w-4" />
+                  <span>Security Profile</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="cursor-pointer gap-2 py-2.5 focus:bg-primary/10 focus:text-primary"
+                  onClick={() => handleAction("Hardware Key Management")}
+                >
+                  <Key className="h-4 w-4" />
+                  <span>Hardware Keys</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="cursor-pointer gap-2 py-2.5 focus:bg-primary/10 focus:text-primary"
+                  onClick={() => handleAction("External Audit Export")}
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  <span>Export Logs</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-border/50" />
+                <DropdownMenuItem 
+                  className="text-red-500 cursor-pointer gap-2 py-2.5 focus:bg-red-500/10 focus:text-red-500"
+                  onClick={() => handleAction("System Logout Protocol")}
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="font-semibold">Terminate Session</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
